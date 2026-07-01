@@ -1,0 +1,933 @@
+[
+  {
+    "name": "verifyEmail",
+    "description": "Instant Verify",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "example": "valid@example.com",
+          "x-parameter-location": "body"
+        },
+        "timeout": {
+          "type": "integer",
+          "default": 130000,
+          "description": "Request wait time (in milliseconds), Maximum allowed wait time should not exceed 180,000 milliseconds",
+          "example": 10000,
+          "maximum": 180000,
+          "x-parameter-location": "body"
+        }
+      },
+      "required": [
+        "email"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "oneOf": [
+        {
+          "anyOf": [
+            {
+              "x-gitbook-ignore": true,
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Response Object status",
+                  "example": "success",
+                  "x-gitbook-description-html": "<p>Response Object status</p>"
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {
+                    "email_address": {
+                      "type": "string",
+                      "example": "valid@example.com"
+                    },
+                    "safe_to_send": {
+                      "type": "string",
+                      "example": "yes"
+                    },
+                    "status": {
+                      "type": "string",
+                      "example": "valid"
+                    },
+                    "verified_on": {
+                      "type": "string",
+                      "example": "2019-05-02T18:12:53+05:30"
+                    },
+                    "time_taken": {
+                      "type": "integer",
+                      "example": 432
+                    },
+                    "sub_status": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "integer",
+                          "example": 200
+                        },
+                        "desc": {
+                          "type": "string",
+                          "example": "Success"
+                        }
+                      }
+                    },
+                    "detail_info": {
+                      "type": "object",
+                      "properties": {
+                        "account": {
+                          "type": "string",
+                          "example": "us"
+                        },
+                        "domain": {
+                          "type": "string",
+                          "example": "clearout.io"
+                        }
+                      }
+                    },
+                    "disposable": {
+                      "type": "string",
+                      "example": "no"
+                    },
+                    "free": {
+                      "type": "string",
+                      "example": "no"
+                    },
+                    "role": {
+                      "type": "string",
+                      "example": "yes"
+                    },
+                    "gibberish": {
+                      "type": "string",
+                      "example": "no"
+                    },
+                    "suggested_email_address": {
+                      "type": "string"
+                    },
+                    "profile": {
+                      "type": "string",
+                      "example": null
+                    },
+                    "bounce_type": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "x-gitbook-ignore": true,
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "example": "failed"
+                },
+                "error": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 1017
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You have reached daily verify limit, please try next day or contact us@clearout.io"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "x-status-code": 200,
+          "description": "OK",
+          "x-content-type": "application/json"
+        },
+        {
+          "x-gitbook-ignore": true,
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "example": "failed"
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "example": "validation failed"
+                },
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "type": "array",
+                        "items": {
+                          "example": "email"
+                        }
+                      },
+                      "location": {
+                        "type": "string",
+                        "example": "body"
+                      },
+                      "messages": {
+                        "type": "array",
+                        "items": {
+                          "example": "\\\"email\\\" is required"
+                        }
+                      },
+                      "types": {
+                        "type": "array",
+                        "items": {
+                          "example": "any.required"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "x-status-code": 400,
+          "description": "Bad Request",
+          "x-content-type": "application/json"
+        },
+        {
+          "x-gitbook-ignore": true,
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "example": "failed"
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer",
+                  "example": 1000
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Invalid API Token, please generate new token"
+                }
+              }
+            }
+          },
+          "x-status-code": 401,
+          "description": "Unauthorized",
+          "x-content-type": "application/json"
+        },
+        {
+          "x-gitbook-ignore": true,
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "example": "failed"
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer",
+                  "example": 1002
+                },
+                "message": {
+                  "type": "string",
+                  "example": "You have exhausted your credits, please add additional credits to continue"
+                }
+              }
+            }
+          },
+          "x-status-code": 402,
+          "description": "Payment Required",
+          "x-content-type": "application/json"
+        },
+        {
+          "x-gitbook-ignore": true,
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "example": "failed"
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "example": "You have reached API rate limit, try calling after Fri Jul 10 2020 10:59:19 GMT+0530 (IST) or to increase limit upgrade plan or reach us@clearout.io"
+                }
+              }
+            }
+          },
+          "x-status-code": 429,
+          "description": "Too Many Requests",
+          "x-content-type": "application/json"
+        },
+        {
+          "type": "null",
+          "description": "Service Unavailable",
+          "x-status-code": 503
+        },
+        {
+          "x-gitbook-ignore": true,
+          "type": "object",
+          "required": [
+            "status",
+            "error"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "example": "failed"
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "example": "Timeout Occurred"
+                },
+                "additional_info": {
+                  "type": "object",
+                  "properties": {
+                    "resource_name": {
+                      "type": "string",
+                      "example": "email"
+                    },
+                    "resource_value": {
+                      "type": "string",
+                      "example": "valid@example.com"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "x-status-code": 524,
+          "description": "A Timeout Occurred",
+          "x-content-type": "application/json"
+        }
+      ],
+      "description": "Response can be one of multiple status codes"
+    },
+    "mapper": [
+      {
+        "inputKey": "email",
+        "type": "body",
+        "key": "email",
+        "required": true,
+        "serialization": {
+          "contentType": "application/json"
+        }
+      },
+      {
+        "inputKey": "timeout",
+        "type": "body",
+        "key": "timeout",
+        "required": false,
+        "serialization": {
+          "contentType": "application/json"
+        }
+      },
+      {
+        "inputKey": "bearerAuth",
+        "type": "header",
+        "key": "Authorization",
+        "required": true,
+        "security": {
+          "scheme": "bearerAuth",
+          "type": "http",
+          "scopes": [],
+          "httpScheme": "bearer",
+          "bearerFormat": "JWT"
+        }
+      }
+    ],
+    "metadata": {
+      "path": "/email_verify/instant",
+      "method": "post",
+      "operationId": "verifyEmail",
+      "operationSummary": "Instant Verify",
+      "operationDescription": "Instant verification API can be seamlessly integrated into your signup or onboarding process with just a single request. Use this API to verify Email Address without going through queue",
+      "tags": [
+        "Email Verify"
+      ],
+      "security": [
+        {
+          "scheme": "bearerAuth",
+          "type": "http",
+          "scopes": [],
+          "httpScheme": "bearer",
+          "bearerFormat": "JWT"
+        }
+      ],
+      "servers": [
+        {
+          "url": "https://api.clearout.io/v2"
+        }
+      ],
+      "responseStatusCodes": [
+        200,
+        400,
+        401,
+        402,
+        429,
+        503,
+        524
+      ]
+    }
+  },
+  {
+    "name": "getAvailableCredits",
+    "description": "Get Available Credits",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "description": "Response Object status",
+              "example": "success",
+              "x-gitbook-description-html": "<p>Response Object status</p>"
+            },
+            "data": {
+              "x-gitbook-ignore": true,
+              "type": "object",
+              "properties": {
+                "available_credits": {
+                  "type": "integer",
+                  "example": 114563
+                },
+                "credits": {
+                  "type": "object",
+                  "properties": {
+                    "available": {
+                      "type": "integer",
+                      "example": 114563
+                    },
+                    "subs": {
+                      "type": "string",
+                      "example": null
+                    },
+                    "available_daily_verify_limit": {
+                      "type": "string",
+                      "example": null
+                    },
+                    "reset_daily_verify_limit_date": {
+                      "type": "string",
+                      "example": "2019-03-04T18:30:00.000Z"
+                    },
+                    "total": {
+                      "type": "integer",
+                      "example": 114563
+                    }
+                  }
+                },
+                "low_credit_balance_min_threshold": {
+                  "type": "integer",
+                  "example": 50
+                }
+              }
+            }
+          },
+          "x-status-code": 200,
+          "description": "OK",
+          "x-content-type": "application/json"
+        },
+        {
+          "type": "array",
+          "items": {
+            "properties": {
+              "status": {
+                "type": "string",
+                "description": "Response Object Status for 401",
+                "example": "failed",
+                "x-gitbook-description-html": "<p>Response Object Status for 401</p>"
+              },
+              "error": {
+                "x-gitbook-ignore": true,
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "integer",
+                    "example": 1000
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "Invalid API Token, please generate new token"
+                  }
+                }
+              }
+            }
+          },
+          "x-status-code": 401,
+          "description": "Unauthorized",
+          "x-content-type": "application/json"
+        },
+        {
+          "type": "null",
+          "description": "Service Unavailable",
+          "x-status-code": 503
+        }
+      ],
+      "description": "Response can be one of multiple status codes"
+    },
+    "mapper": [
+      {
+        "inputKey": "bearerAuth",
+        "type": "header",
+        "key": "Authorization",
+        "required": true,
+        "security": {
+          "scheme": "bearerAuth",
+          "type": "http",
+          "scopes": [],
+          "httpScheme": "bearer",
+          "bearerFormat": "JWT"
+        }
+      }
+    ],
+    "metadata": {
+      "path": "/email_verify/getcredits",
+      "method": "get",
+      "operationId": "getAvailableCredits",
+      "operationSummary": "Get Available Credits",
+      "operationDescription": "Instantly get to know the available credits.",
+      "tags": [
+        "Email Verify"
+      ],
+      "security": [
+        {
+          "scheme": "bearerAuth",
+          "type": "http",
+          "scopes": [],
+          "httpScheme": "bearer",
+          "bearerFormat": "JWT"
+        }
+      ],
+      "servers": [
+        {
+          "url": "https://api.clearout.io/v2"
+        }
+      ],
+      "responseStatusCodes": [
+        200,
+        401,
+        503
+      ]
+    }
+  },
+  {
+    "name": "findEmail",
+    "description": "Instant Email Finder",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of the person (eg:- Mr. Tony Stark or Robert Downey Jr.)",
+          "example": "Steven Morris",
+          "x-parameter-location": "body"
+        },
+        "domain": {
+          "type": "string",
+          "description": "Domain or Company name (eg:- marvel.com or Marvel Entertainment Company)",
+          "example": "apple.com",
+          "x-parameter-location": "body"
+        },
+        "timeout": {
+          "type": "integer",
+          "description": "Request wait time (in milliseconds)",
+          "default": 30000,
+          "example": 30000,
+          "maximum": 180000,
+          "x-parameter-location": "body"
+        },
+        "queue": {
+          "type": "boolean",
+          "description": "Flag to indicate whether email discovery can be performed in background even after the request timed out, this will help to retrieve result later using queue id or downloaded from Clearout App -> My Activities. Setting 'false' will stop the email discovery immediately when timeout occured",
+          "default": true,
+          "example": false,
+          "x-parameter-location": "body"
+        }
+      },
+      "required": [
+        "name",
+        "domain"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "oneOf": [
+        {
+          "anyOf": [
+            {
+              "x-gitbook-ignore": true,
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "example": "success"
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {
+                    "emails": {
+                      "type": "array",
+                      "items": {
+                        "properties": {
+                          "email_address": {
+                            "type": "string",
+                            "example": "morris@apple.com"
+                          },
+                          "role": {
+                            "type": "string",
+                            "example": "no"
+                          },
+                          "business": {
+                            "type": "string",
+                            "example": "yes"
+                          }
+                        }
+                      }
+                    },
+                    "first_name": {
+                      "type": "string",
+                      "example": "steven"
+                    },
+                    "last_name": {
+                      "type": "string",
+                      "example": "morris"
+                    },
+                    "full_name": {
+                      "type": "string",
+                      "example": "steven morris"
+                    },
+                    "domain": {
+                      "type": "string",
+                      "example": "apple.com"
+                    },
+                    "confidence_score": {
+                      "type": "integer",
+                      "example": 83
+                    },
+                    "total": {
+                      "type": "integer",
+                      "example": 1
+                    },
+                    "company": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "example": "apple"
+                        }
+                      }
+                    },
+                    "found_on": {
+                      "type": "string",
+                      "example": "2021-08-21T03:10:02.796Z"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "x-gitbook-ignore": true,
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "example": "failed"
+                },
+                "error": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 1088
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Unsupported characters in name fields"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "x-status-code": 200,
+          "description": "OK",
+          "x-content-type": "application/json"
+        },
+        {
+          "x-gitbook-ignore": true,
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "example": "failed"
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "example": "validation failed"
+                },
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "type": "array",
+                        "items": {
+                          "example": "name"
+                        }
+                      },
+                      "location": {
+                        "type": "string",
+                        "example": "body"
+                      },
+                      "messages": {
+                        "type": "array",
+                        "items": {
+                          "example": "\\\"name\\\" is not allowed to be empty"
+                        }
+                      },
+                      "types": {
+                        "type": "array",
+                        "items": {
+                          "example": "any.empty"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "x-status-code": 400,
+          "description": "Bad Request",
+          "x-content-type": "application/json"
+        },
+        {
+          "x-gitbook-ignore": true,
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "example": "failed"
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer",
+                  "example": 1000
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Invalid API Token, please generate new token"
+                }
+              }
+            }
+          },
+          "x-status-code": 401,
+          "description": "Unauthorized",
+          "x-content-type": "application/json"
+        },
+        {
+          "x-gitbook-ignore": true,
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "example": "failed"
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer",
+                  "example": 1099
+                },
+                "message": {
+                  "type": "string",
+                  "example": "You do not have sufficient credits for instant email finder"
+                }
+              }
+            }
+          },
+          "x-status-code": 402,
+          "description": "Payment Required",
+          "x-content-type": "application/json"
+        },
+        {
+          "x-gitbook-ignore": true,
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "example": "failed"
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "example": "You have reached API rate limit, try calling after Fri Jul 27 2021 10:59:19 GMT+0530 (IST) or to increase limit, upgrade plan or reach us@clearout.io"
+                }
+              }
+            }
+          },
+          "x-status-code": 429,
+          "description": "Too Many Requests",
+          "x-content-type": "application/json"
+        },
+        {
+          "type": "null",
+          "description": "Service Unavailable",
+          "x-status-code": 503
+        },
+        {
+          "x-gitbook-ignore": true,
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "example": "failed"
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "example": "Timeout Occurred"
+                },
+                "additional_info": {
+                  "type": "object",
+                  "properties": {
+                    "resource_name": {
+                      "type": "string",
+                      "example": "email_finder"
+                    },
+                    "resource_value": {
+                      "type": "string",
+                      "example": null
+                    },
+                    "queue_id": {
+                      "type": "string",
+                      "example": "61008c4597947d45700f4bb2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "x-status-code": 524,
+          "description": "A Timeout Occurred",
+          "x-content-type": "application/json"
+        }
+      ],
+      "description": "Response can be one of multiple status codes"
+    },
+    "mapper": [
+      {
+        "inputKey": "name",
+        "type": "body",
+        "key": "name",
+        "required": true,
+        "serialization": {
+          "contentType": "application/json"
+        }
+      },
+      {
+        "inputKey": "domain",
+        "type": "body",
+        "key": "domain",
+        "required": true,
+        "serialization": {
+          "contentType": "application/json"
+        }
+      },
+      {
+        "inputKey": "timeout",
+        "type": "body",
+        "key": "timeout",
+        "required": false,
+        "serialization": {
+          "contentType": "application/json"
+        }
+      },
+      {
+        "inputKey": "queue",
+        "type": "body",
+        "key": "queue",
+        "required": false,
+        "serialization": {
+          "contentType": "application/json"
+        }
+      },
+      {
+        "inputKey": "bearerAuth",
+        "type": "header",
+        "key": "Authorization",
+        "required": true,
+        "security": {
+          "scheme": "bearerAuth",
+          "type": "http",
+          "scopes": [],
+          "httpScheme": "bearer",
+          "bearerFormat": "JWT"
+        }
+      }
+    ],
+    "metadata": {
+      "path": "/email_finder/instant",
+      "method": "post",
+      "operationId": "findEmail",
+      "operationSummary": "Instant Email Finder",
+      "operationDescription": "Instantly discover email address of any person giving their name and domain or company name",
+      "tags": [
+        "Email Finder"
+      ],
+      "security": [
+        {
+          "scheme": "bearerAuth",
+          "type": "http",
+          "scopes": [],
+          "httpScheme": "bearer",
+          "bearerFormat": "JWT"
+        }
+      ],
+      "servers": [
+        {
+          "url": "https://api.clearout.io/v2"
+        }
+      ],
+      "responseStatusCodes": [
+        200,
+        400,
+        401,
+        402,
+        429,
+        503,
+        524
+      ]
+    }
+  }
+]
