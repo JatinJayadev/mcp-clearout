@@ -1,4 +1,8 @@
-import { McpServer } from "@modelcontextprotocol/server";
+import {
+  McpServer,
+  type AuthInfo,
+  type ServerContext,
+} from "@modelcontextprotocol/server";
 import { registerVerifyEmailTool } from "./tools/email_verify/instant";
 import { registerFindEmailTool } from "./tools/email_finder/instant";
 import { registerBulkVerifyTools } from "./tools/email_verify/bulk_email_verify";
@@ -7,11 +11,19 @@ import { registerGetAvailableCreditsTool } from "./tools/accounts/credits";
 import { registerNameValidateTool } from "./tools/name/validate";
 import { ToolContext } from "./tools/types";
 
-export type GetAccessToken = () => Promise<string | null> | string | null;
+export type StaticAccessToken =
+  | string
+  | (() => Promise<string | null> | string | null);
+
+export type StaticAuthInput = StaticAccessToken | AuthInfo;
+
+type ServerContextWithAuth = ServerContext & {
+  authInfo?: AuthInfo;
+};
 
 const CLEAROUT_MCP_USER_AGENT = "Clearout-MCP/1.0";
 
-export function createMcpServer(getAccessToken: GetAccessToken = () => null) {
+export function createMcpServer(staticAuth?: StaticAuthInput) {
   const clearoutApiBaseUrl =
     process.env.CLEAROUT_API_BASE_URL || "http://localhost:8084/api/v2";
 
@@ -22,8 +34,27 @@ export function createMcpServer(getAccessToken: GetAccessToken = () => null) {
     };
   }
 
-  async function requireAccessToken() {
-    const accessToken = await getAccessToken();
+  function isAuthInfo(value: StaticAuthInput | undefined): value is AuthInfo {
+    return !!value && typeof value === "object" && "token" in value;
+  }
+
+  async function resolveStaticToken(staticAuth?: StaticAuthInput) {
+    if (!staticAuth) return null;
+
+    if (isAuthInfo(staticAuth)) {
+      return staticAuth.token;
+    }
+
+    if (typeof staticAuth === "function") {
+      return await staticAuth();
+    }
+
+    return staticAuth;
+  }
+
+  async function requireAccessToken(ctx?: ServerContextWithAuth) {
+    const accessToken =
+      ctx?.authInfo?.token ?? (await resolveStaticToken(staticAuth));
 
     if (!accessToken) {
       return {
@@ -40,10 +71,7 @@ export function createMcpServer(getAccessToken: GetAccessToken = () => null) {
       };
     }
 
-    return {
-      ok: true as const,
-      accessToken,
-    };
+    return { ok: true as const, accessToken };
   }
 
   // Create the MCP server instance

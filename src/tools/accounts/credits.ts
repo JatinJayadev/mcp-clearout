@@ -37,8 +37,8 @@ export function registerGetAvailableCreditsTool(
           .optional(),
       }),
     },
-    async () => {
-      const auth = await requireAccessToken();
+    async (ctx) => {
+      const auth = await requireAccessToken(ctx);
       if (!auth.ok) return auth.error;
 
       try {

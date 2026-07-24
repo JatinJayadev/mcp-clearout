@@ -31,8 +31,8 @@ export function registerFindEmailTool(
           .describe("Whether discovery can continue in background"),
       }),
     },
-    async ({ name, domain, timeout, queue }) => {
-      const auth = await requireAccessToken();
+    async ({ name, domain, timeout, queue }, ctx) => {
+      const auth = await requireAccessToken(ctx);
 
       if (!auth.ok) {
         return auth.error;

@@ -1,48 +1,24 @@
 import "dotenv/config";
 import { NodeStreamableHTTPServerTransport } from "@modelcontextprotocol/node";
 import { createMcpExpressApp } from "@modelcontextprotocol/express";
+import type { Request, Response } from "express";
 import { createMcpServer } from "./mcpServer.js";
+import {
+  authMiddleware,
+  type McpAuthedRequest,
+} from "./middleware/authMiddleware.js";
 
 const SUPPORTED_SCOPES = ["all_products", "account"];
 
-function hostFromUrl(url: string) {
-  try {
-    return new URL(url).host;
-  } catch {
-    return url;
-  }
-}
-
-function parseAllowedHosts(value?: string) {
-  if (!value) {
-    return [];
-  }
-
-  try {
-    return JSON.parse(value);
-  } catch {
-    return value
-      .split(",")
-      .map((host) => host.trim())
-      .filter(Boolean);
-  }
-}
+const allowedHosts = process.env.ALLOWED_HOSTS?.split(",") ?? [];
 
 const PORT = Number.parseInt(process.env.PORT ?? "3001", 10);
 const MCP_SERVER_URL = process.env.MCP_SERVER_URL ?? "http://localhost:3000";
 const BACKEND_API_URL =
   process.env.BACKEND_API_URL ?? "http://localhost:8084/oauth2";
-const ALLOWED_HOSTS = process.env.ALLOWED_HOSTS;
 
 const app = createMcpExpressApp({
-  allowedHosts: [
-    "localhost",
-    "127.0.0.1",
-    "[::1]",
-    hostFromUrl(MCP_SERVER_URL),
-    hostFromUrl(BACKEND_API_URL),
-    ...parseAllowedHosts(ALLOWED_HOSTS),
-  ],
+  allowedHosts: ["localhost", "127.0.0.1", "[::1]", ...allowedHosts],
 });
 
 app.get("/.well-known/oauth-protected-resource", (_req, res) => {
@@ -57,68 +33,9 @@ app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok" });
 });
 
-app.post("/mcp", async (req, res) => {
+app.post("/mcp", authMiddleware, async (req: Request, res: Response) => {
   try {
-    const authHeader = req.headers.authorization;
-
-    console.log(
-      "Received request at /mcp with Authorization header:",
-      authHeader,
-    );
-
-    if (!authHeader) {
-      console.log(
-        "No Authorization header received - returning discovery hint",
-      );
-
-      //log the resource metadata URL for debugging
-      console.log(
-        "Resource metadata URL:",
-        `${MCP_SERVER_URL}/.well-known/oauth-protected-resource`,
-      );
-      res.setHeader(
-        "WWW-Authenticate",
-        `Bearer resource_metadata="${MCP_SERVER_URL}/.well-known/oauth-protected-resource"`,
-      );
-
-      return res.status(401).json({
-        jsonrpc: "2.0",
-        error: {
-          code: -32001,
-          message: "Authorization required. See WWW-Authenticate header.",
-        },
-        id: null,
-      });
-    }
-
-    if (!authHeader.startsWith("Bearer ")) {
-      console.log("Invalid authorization format");
-      return res.status(401).json({
-        jsonrpc: "2.0",
-        error: {
-          code: -32001,
-          message: "Invalid authorization format. Expected 'Bearer <token>'.",
-        },
-        id: null,
-      });
-    }
-
-    const token = authHeader.slice("Bearer ".length).trim();
-
-    if (!token) {
-      console.log("Bearer token is empty");
-      return res.status(401).json({
-        jsonrpc: "2.0",
-        error: {
-          code: -32001,
-          message: "Bearer token is empty",
-        },
-        id: null,
-      });
-    }
-
-    const getAccessToken = () => token;
-    const mcpServer = createMcpServer(getAccessToken);
+    const mcpServer = createMcpServer();
     const transport = new NodeStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
     });
@@ -129,8 +46,11 @@ app.post("/mcp", async (req, res) => {
       mcpServer.close();
     });
 
+    // `authMiddleware` augments the request with `auth`, so cast here to access it
+    const authedReq = req as McpAuthedRequest;
+
     await mcpServer.connect(transport);
-    await transport.handleRequest(req, res, req.body);
+    await transport.handleRequest(authedReq, res, authedReq.body);
   } catch (error) {
     console.error("Error handling MCP request:", error);
     if (!res.headersSent) {

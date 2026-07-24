@@ -40,8 +40,8 @@ export function registerNameValidateTool(
           .describe("Request timeout in milliseconds"),
       }),
     },
-    async ({ name, settings, timeout }) => {
-      const auth = await requireAccessToken();
+    async ({ name, settings, timeout }, ctx) => {
+      const auth = await requireAccessToken(ctx);
 
       if (!auth.ok) {
         return auth.error;

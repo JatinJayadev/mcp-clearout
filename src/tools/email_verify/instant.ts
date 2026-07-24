@@ -26,7 +26,7 @@ export function registerVerifyEmailTool(
       }),
     },
     async ({ email, timeout }, ctx) => {
-      const auth = await requireAccessToken();
+      const auth = await requireAccessToken(ctx);
 
       if (!auth.ok) {
         return auth.error;

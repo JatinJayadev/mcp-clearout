@@ -66,8 +66,8 @@ export function registerBulkFinderTools(
         message: z.string(),
       }),
     },
-    async ({ file, ignore_duplicate_file }) => {
-      const auth = await requireAccessToken();
+    async ({ file, ignore_duplicate_file }, ctx) => {
+      const auth = await requireAccessToken(ctx);
 
       if (!auth.ok) {
         return auth.error;
@@ -233,8 +233,8 @@ Other Available Actions:
         message: z.string(),
       }),
     },
-    async ({ list_id }) => {
-      const auth = await requireAccessToken();
+    async ({ list_id }, ctx) => {
+      const auth = await requireAccessToken(ctx);
 
       if (!auth.ok) {
         return auth.error;
@@ -418,8 +418,8 @@ ${
         message: z.string(),
       }),
     },
-    async ({ list_id }) => {
-      const auth = await requireAccessToken();
+    async ({ list_id }, ctx) => {
+      const auth = await requireAccessToken(ctx);
 
       if (!auth.ok) {
         return auth.error;
@@ -556,8 +556,8 @@ Next Action:
         message: z.string(),
       }),
     },
-    async ({ list_id, ignore_result }) => {
-      const auth = await requireAccessToken();
+    async ({ list_id, ignore_result }, ctx) => {
+      const auth = await requireAccessToken(ctx);
 
       if (!auth.ok) {
         return auth.error;
@@ -674,8 +674,8 @@ Created On: ${response.data.data.created_on}`,
         message: z.string(),
       }),
     },
-    async ({ list_id }) => {
-      const auth = await requireAccessToken();
+    async ({ list_id }, ctx) => {
+      const auth = await requireAccessToken(ctx);
 
       if (!auth.ok) {
         return auth.error;
