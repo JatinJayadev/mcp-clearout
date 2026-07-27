@@ -82,7 +82,9 @@ export function registerBulkVerifyTools(
 
       try {
         const formData = new FormData();
-        formData.append("file", new Blob([Buffer.from(file, "base64")]));
+        const decoded = Buffer.from(file, "base64");
+        const blob = new Blob([decoded], { type: "text/csv" });
+        formData.append("file", blob, "emails_to_verify.csv");
 
         if (optimize) formData.append("optimize", optimize);
         if (ignore_duplicate_file !== undefined)

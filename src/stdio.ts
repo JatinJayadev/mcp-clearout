@@ -1,39 +1,32 @@
+#!/usr/bin/env node
+
 import "dotenv/config";
-import jwt from "jsonwebtoken";
-import {
-  type AuthInfo,
-  StdioServerTransport,
-} from "@modelcontextprotocol/server";
+import { StdioServerTransport } from "@modelcontextprotocol/server";
 import { createMcpServer } from "./mcpServer.js";
 
-function toAuthInfo(token: string): AuthInfo {
-  const decoded = jwt.decode(token) as any;
-
-  return {
-    token,
-    clientId: decoded.payload.client_id ?? decoded.payload.clientId ?? "",
-    scopes: decoded.payload.scope
-      ? String(decoded.payload.scope).split(" ")
-      : Array.isArray(decoded.payload.scopes)
-        ? decoded.payload.scopes
-        : [],
-    expiresAt: decoded.payload.exp,
-    extra: decoded.payload,
-  };
-}
-
 export async function startStdioServer() {
-  const accessToken = process.env.MCP_ACCESS_TOKEN?.trim();
+  // stdio has no HTTP request to pull a token from, so the token comes
+  // straight from the environment the AI client sets when it spawns this process.
+  const accessToken = process.env.CLEAROUT_API_TOKEN?.trim();
 
+  // Don't exit here - let the server start so requireAccessToken()
+  // can send a proper error to the AI client on the first tool call.
   if (!accessToken) {
-    throw new Error("MCP_ACCESS_TOKEN is required when MCP_TRANSPORT=stdio");
+    console.error(
+      "CLEAROUT_API_TOKEN is not set. See https://github.com/you/clearout-mcp#setup",
+    );
   }
 
-  const authInfo = toAuthInfo(accessToken);
-  const mcpServer = createMcpServer(authInfo);
+  // One process = one user = one token for its entire lifetime, so we
+  // resolve it once here rather than per-request (unlike the HTTP server).
+  const mcpServer = createMcpServer(accessToken);
   const transport = new StdioServerTransport();
 
-  console.error("Starting MCP stdio server with JWT bearer token auth");
+  // stdout is reserved for JSON-RPC protocol messages only.
+  // Anything meant for a human/log must go to stderr via console.error.
+  console.error("Starting Clearout MCP server (stdio transport)");
+
+  // Wires the server up to read from stdin / write to stdout.
   await mcpServer.connect(transport);
 
   process.on("SIGINT", async () => {
@@ -47,4 +40,10 @@ export async function startStdioServer() {
   });
 }
 
-await startStdioServer();
+startStdioServer().catch((err) => {
+  console.error(
+    "Failed to start MCP server:",
+    err instanceof Error ? err.message : err,
+  );
+  process.exit(1);
+});

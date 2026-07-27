@@ -3,6 +3,7 @@ import axios from "axios";
 import { z } from "zod";
 import type { ToolContext } from "../types";
 
+// Registers the "verify one email right now" tool with the MCP server.
 export function registerVerifyEmailTool(
   mcpServer: McpServer,
   context: ToolContext,
@@ -26,6 +27,8 @@ export function registerVerifyEmailTool(
       }),
     },
     async ({ email, timeout }, ctx) => {
+      // Get the caller's access token (from HTTP auth or the stdio env token).
+      // If there isn't one, auth.error is already a valid tool response - just return it.
       const auth = await requireAccessToken(ctx);
 
       if (!auth.ok) {
@@ -53,6 +56,9 @@ export function registerVerifyEmailTool(
           ],
         };
       } catch (error) {
+        // Prefer the API's own error body if we got one, otherwise fall
+        // back to a generic message. isError:true tells the AI client
+        // this tool call failed.
         const message = axios.isAxiosError(error)
           ? JSON.stringify(
               error.response?.data ?? { message: error.message },

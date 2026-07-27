@@ -1,29 +1,29 @@
 import {
   McpServer,
+  ServerContext,
   type AuthInfo,
-  type ServerContext,
 } from "@modelcontextprotocol/server";
-import { registerVerifyEmailTool } from "./tools/email_verify/instant";
-import { registerFindEmailTool } from "./tools/email_finder/instant";
-import { registerBulkVerifyTools } from "./tools/email_verify/bulk_email_verify";
-import { registerBulkFinderTools } from "./tools/email_finder/bulk_email_finder";
-import { registerGetAvailableCreditsTool } from "./tools/accounts/credits";
-import { registerNameValidateTool } from "./tools/name/validate";
-import { ToolContext } from "./tools/types";
+import { registerVerifyEmailTool } from "./tools/email_verify/instant.js";
+import { registerFindEmailTool } from "./tools/email_finder/instant.js";
+import { registerBulkVerifyTools } from "./tools/email_verify/bulk_email_verify.js";
+import { registerBulkFinderTools } from "./tools/email_finder/bulk_email_finder.js";
+import { registerGetAvailableCreditsTool } from "./tools/accounts/credits.js";
+import { registerNameValidateTool } from "./tools/name/validate.js";
+import { ToolContext } from "./tools/types.js";
 
+// stdio passes a raw token string (or a function resolving to one).
+// HTTP passes nothing here - each request's token comes from ctx instead,
+// since a single server instance in HTTP handles many different users.
 export type StaticAccessToken =
   | string
   | (() => Promise<string | null> | string | null);
 
-export type StaticAuthInput = StaticAccessToken | AuthInfo;
-
-type ServerContextWithAuth = ServerContext & {
-  authInfo?: AuthInfo;
-};
-
 const CLEAROUT_MCP_USER_AGENT = "Clearout-MCP/1.0";
 
-export function createMcpServer(staticAuth?: StaticAuthInput) {
+// Builds one McpServer instance with all Clearout tools registered.
+// staticAccessToken is only used by stdio (one token for the whole process);
+// HTTP calls this with no argument and relies on per-request auth instead.
+export function createMcpServer(staticAccessToken?: StaticAccessToken) {
   const clearoutApiBaseUrl =
     process.env.CLEAROUT_API_BASE_URL || "http://localhost:8084/api/v2";
 
@@ -34,39 +34,36 @@ export function createMcpServer(staticAuth?: StaticAuthInput) {
     };
   }
 
-  function isAuthInfo(value: StaticAuthInput | undefined): value is AuthInfo {
-    return !!value && typeof value === "object" && "token" in value;
+  // Normalizes staticAccessToken (string or function) into a plain value.
+  async function resolveStaticToken(): Promise<string | null> {
+    if (!staticAccessToken) return null;
+    return typeof staticAccessToken === "string"
+      ? staticAccessToken
+      : await staticAccessToken();
   }
 
-  async function resolveStaticToken(staticAuth?: StaticAuthInput) {
-    if (!staticAuth) return null;
-
-    if (isAuthInfo(staticAuth)) {
-      return staticAuth.token;
-    }
-
-    if (typeof staticAuth === "function") {
-      return await staticAuth();
-    }
-
-    return staticAuth;
-  }
-
-  async function requireAccessToken(ctx?: ServerContextWithAuth) {
+  // Single source of truth every tool calls to get a usable access token,
+  // regardless of which transport is running:
+  // - HTTP: token comes from ctx.http.authInfo, set per-request by authMiddleware.
+  // - stdio: ctx.http is undefined, so we fall back to the static token
+  //   resolved once at server startup.
+  async function requireAccessToken(ctx?: ServerContext) {
+    const isHttp = ctx?.http !== undefined;
     const accessToken =
-      ctx?.authInfo?.token ?? (await resolveStaticToken(staticAuth));
+      ctx?.http?.authInfo?.token ?? (await resolveStaticToken());
 
+    // No token available - return a ready-made isError tool result so every
+    // tool can just do `if (!auth.ok) return auth.error;` and stop there.
     if (!accessToken) {
+      const text = isHttp
+        ? "Missing access token. Please authenticate once again to use this tool."
+        : "Missing access token. Set the CLEAROUT_API_TOKEN environment variable in your MCP client config and restart the server.";
+
       return {
         ok: false as const,
         error: {
-          isError: true,
-          content: [
-            {
-              type: "text" as const,
-              text: "Missing access token.",
-            },
-          ],
+          isError: true as const,
+          content: [{ type: "text" as const, text: text }],
         },
       };
     }
@@ -74,14 +71,10 @@ export function createMcpServer(staticAuth?: StaticAuthInput) {
     return { ok: true as const, accessToken };
   }
 
-  // Create the MCP server instance
-  // update my-mcp to your desired name and version
-  const mcpServer = new McpServer({
-    name: "clearout-mcp",
-    version: "1.0.0",
-  });
+  const mcpServer = new McpServer({ name: "clearout-mcp", version: "1.0.0" });
 
-  // Define context to be passed to tools
+  // Bundled up and handed to every tool's register function below, so tools
+  // don't each need to know how auth or API URLs/headers work.
   const context: ToolContext = {
     clearoutApiBaseUrl,
     getClearoutApiHeaders,

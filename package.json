@@ -1,19 +1,27 @@
 {
-  "name": "mcp",
+  "name": "clearout-mcp",
   "version": "1.0.0",
-  "main": "dist/http.js",
+  "description": "Clearout MCP server (stdio) for AI clients — email verification, email finder, name validation.",
+  "keywords": ["mcp", "mcp-server", "cli", "clearout"],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "main": "dist/mcpServer.js",
+  "bin": {
+    "clearout-mcp": "dist/stdio.js"
+  },
+  "files": ["dist"],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "dev": "tsx src/http.ts",
     "dev:stdio": "tsx src/stdio.ts",
     "build": "tsc",
     "start": "node dist/http.js",
-    "start:stdio": "node dist/stdio.js"
+    "start:stdio": "node dist/stdio.js",
+    "prepublishOnly": "npm run build && rm -f dist/http.js && rm -rf dist/middleware"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
-  "type": "module",
   "dependencies": {
     "@cfworker/json-schema": "^4.1.1",
     "@modelcontextprotocol/express": "^2.0.0-alpha.2",
